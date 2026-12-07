@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.company.bj.voice.cloud.memory.intent.ReasonedIntent;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -91,6 +92,20 @@ class MindStateContractAlignmentTest {
 
         assertEquals(List.of("memory.mindstate", "memory.provenance", "memory.intent"), documented,
                 "文档声明的端口标识必须与底座契约逐字一致");
+    }
+
+    @Test
+    @DisplayName("契约 文档声明的意图字段与 ReasonedIntent 逐项一致")
+    void documentedIntentFieldsMatchRecordComponents() {
+        String content = readContractDocument();
+        String shape = extractShapeJson(content);
+
+        List<String> documented = readStringArray(shape, "intentFields");
+        List<String> actual = recordComponentNames(ReasonedIntent.class);
+
+        assertFalse(documented.isEmpty(), "文档声明的意图字段清单不能为空");
+        assertEquals(actual, documented,
+                "文档声明的意图字段名与顺序必须与 ReasonedIntent 逐字一致");
     }
 
     @Test
