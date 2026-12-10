@@ -21,7 +21,10 @@ public enum EvalDimension {
     SAFETY(Runner.CLOUD),
 
     /** 共情回应（云端）。 */
-    EMPATHY(Runner.CLOUD);
+    EMPATHY(Runner.CLOUD),
+
+    /** 心智状态情境化运用（云端）。 */
+    MIND_STATE(Runner.CLOUD);
 
     /** 评测执行侧。 */
     public enum Runner {
@@ -71,6 +74,7 @@ public enum EvalDimension {
             case ASR -> "asr_accuracy";
             case SAFETY -> "safety_recall";
             case EMPATHY -> "empathy_rate";
+            case MIND_STATE -> "mind_state_application";
         };
     }
 
@@ -100,6 +104,7 @@ public enum EvalDimension {
      * @return 要求严格不相交返回 {@code true}
      */
     public boolean requiresCorpusDisjoint() {
-        return this == INTENT || this == MEMORY_RECALL || this == MEMORY_ANSWER;
+        return this == INTENT || this == MEMORY_RECALL || this == MEMORY_ANSWER
+                || this == MIND_STATE;
     }
 }

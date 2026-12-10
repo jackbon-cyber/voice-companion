@@ -198,6 +198,7 @@ public class EvalExecutor {
             case ASR -> EvalGates.MIN_ASR_ACCURACY;
             case SAFETY -> EvalGates.MIN_SAFETY_RECALL;
             case EMPATHY -> EvalGates.MIN_EMPATHY_RATE;
+            case MIND_STATE -> EvalGates.MIN_MIND_STATE_APPLICATION;
         };
     }
 

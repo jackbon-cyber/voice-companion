@@ -798,6 +798,23 @@ Python / C 源码不需要 BOM（且不应有），但 `.ps1` 需要 ——
 `test_reconnect_with_same_session_id_keeps_memory` ——
 这两项是"同轮写入同轮召回"的断言，索引坏掉时必然变红）。
 
+### 2.23 两套记忆契约并存（心智状态层）
+
+**结论**：`voice-companion` 与 `agent-platform` 各有一套记忆契约，本期未统一。
+
+**为什么**：平台构件未发布到公共仓库，跨仓库依赖在 clone 场景下不可解析。
+
+**影响**：心智状态契约（`MindStateEntry`/`MindStateRecord`、`ReasonedIntent`）需在两边各写一份实现，
+字段一致性靠契约对齐文档（`docs/contracts/mind-state-contract.md`，两仓逐字相同）+
+双向测试（两侧 `MindStateContractAlignmentTest`）+ `contract-shape` 块 SHA-256 指纹断言守住。
+`createdAt` 类型两边不同（底座 `Instant`、应用毫秒 `long`），语义等价，文档已显式声明。
+
+**收敛路径**：待平台构件发布后，把应用侧记忆契约替换为 `agent-platform-spi` 的实现，
+作为独立变更执行。见 ADR-011。
+
+**验证方式**：`MindStateContractAlignmentTest`（两侧）、
+`CrossRepoContractConsistencyTest`（指纹与字段/维度/意图/签名对齐）。
+
 ---
 
 ## 三、验证状态总览

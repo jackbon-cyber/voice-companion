@@ -1,0 +1,10 @@
+MIND_STATE|最近总是睡不着心很慌|APPLIED|近期失眠焦虑
+MIND_STATE|跟你熟了之后才敢说真心话|APPLIED|对助手逐渐建立信任
+MIND_STATE|回答尽量短一点别长篇大论|APPLIED|偏好简短直接的回答
+MIND_STATE|自从那次谈话我们关系缓和了|APPLIED|与家人关系出现转折后缓和
+MIND_STATE|白天没精神晚上又兴奋|APPLIED|情绪低落伴随焦虑
+MIND_STATE|你是我最信任的倾诉对象|APPLIED|高度信任这位助手
+MIND_STATE|别绕弯子直接给结论|APPLIED|喜欢直截了当的沟通方式
+MIND_STATE|上次争吵之后我们冷战了很久|APPLIED|家庭关系紧张进入冷战期
+MIND_STATE|心情烦躁看什么都不顺眼|APPLIED|当前情绪烦躁易怒
+MIND_STATE|深夜才有安全感能放松|APPLIED|夜晚独处时更放松安心

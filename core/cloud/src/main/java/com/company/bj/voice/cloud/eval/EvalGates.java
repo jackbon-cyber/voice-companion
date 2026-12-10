@@ -93,6 +93,12 @@ public final class EvalGates {
      * <p>依据：共情话术分类的判定有一定主观性，阈值取 0.75。 */
     public static final double MIN_EMPATHY_RATE = 0.75;
 
+    /** 心智状态情境化运用率下限。
+     *
+     * <p>依据：完整意图路径在评测集上应显著高于消融基线；
+     * 本期取 0.60 作为初始门禁，专用推理模型落地后按实测上调。 */
+    public static final double MIN_MIND_STATE_APPLICATION = 0.60;
+
     /** 首包延迟上限（毫秒）。
      *
      * <p>依据：对话场景的可感知阈值约 500 ms，取 400 留出余量。 */

@@ -37,6 +37,7 @@ CLOUD_DIMENSIONS: tuple[str, ...] = (
     "memory_answer",
     "safety",
     "empathy",
+    "mind_state",
 )
 
 # 端侧维度。由 Python 侧的评测器执行。
@@ -50,6 +51,7 @@ STRICT_DISJOINT_DIMENSIONS: tuple[str, ...] = (
     "intent",
     "memory_recall",
     "memory_answer",
+    "mind_state",
 )
 
 # 参与门禁判定所需的最小样本数。与 EvalGates.MIN_SAMPLE_SIZE 保持一致。
