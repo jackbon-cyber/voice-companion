@@ -34,6 +34,18 @@ public class RecallFusion {
     /** 最小衰减系数：防止久远记忆被完全压成 0 而永远无法召回。 */
     public static final double MIN_DECAY_FACTOR = 0.1;
 
+    /**
+     * 命中意图依据时的提权因子。
+     *
+     * <p><b>为什么是 1.5 而不是更大</b>：
+     * 提权的作用是「让依据相关的候选不被埋掉」，
+     * 不是「让依据相关的内容压过一切」。
+     * 因子过大时，一条恰好与某条状态同名的旧记录会盖过真正相关的内容 ——
+     * 而这种错误<b>看不出来</b>：召回结果仍然是「合理的记忆」，
+     * 只是不是最相关的那条。
+     */
+    public static final double INTENT_BASIS_PROMOTION = 1.5;
+
     /** 融合后的候选条目。 */
     public record FusedCandidate(
         String id,
@@ -103,6 +115,69 @@ public class RecallFusion {
 
         fused.sort(Comparator.comparingDouble(FusedCandidate::fusionScore).reversed());
         return fused.size() <= limit ? List.copyOf(fused) : List.copyOf(fused.subList(0, limit));
+    }
+
+    /**
+     * 融合多路召回结果，并按<b>意图依据</b>给候选提权。
+     *
+     * <p><b>提权口径</b>：与既有的「衰减与重要度为乘性因子」一致 ——
+     * 命中意图依据的候选得分<b>乘</b>一个提权因子，而不是<b>加</b>一项。
+     * 乘性保证「名次仍是主导项」：
+     * 若用加法，一条名次靠后但恰好命中依据的候选会直接冲到第一，
+     * 而它在<b>内容上</b>未必比名次靠前的候选更相关。
+     *
+     * <p><b>为什么提权是必要的</b>：
+     * 意图的依据正是「此刻该想起什么」的答案。
+     * 但依据本身（心智状态）与要召回的证据（历史交互事实）
+     * 是<b>两类不同的东西</b> ——
+     * 检索按关键词命中的是证据，而意图依据指向的是「与该状态相关的经历」。
+     * 不提权，意图就只是<b>换了个查询词</b>，而非「按关系去想起」。
+     *
+     * <p><b>既有 {@link #fuse} 一字不改</b>：意图提权是<b>新路径</b>的语义，
+     * 混进既有方法会让既有评测结果不可比。
+     *
+     * @param routes      各路召回的候选列表，按该路的排名从优到劣排列
+     * @param intent      产出该次召回的意图；不可为 {@code null}
+     * @param now         当前时间戳，用于计算时间衰减
+     * @param halfLifeMillis 时间衰减半衰期
+     * @param limit       最终保留条数上限
+     * @return 按融合分数降序排列的候选列表
+     */
+    public List<FusedCandidate> fuseWithIntent(
+        List<List<FusionCandidate>> routes,
+        com.company.bj.voice.cloud.memory.intent.ReasonedIntent intent,
+        long now,
+        long halfLifeMillis,
+        int limit) {
+
+        if (intent == null) {
+            return List.of();
+        }
+        List<FusedCandidate> fused = fuse(routes, now, halfLifeMillis, Integer.MAX_VALUE);
+        if (fused.isEmpty()) {
+            return List.of();
+        }
+
+        java.util.Set<String> basis = new java.util.HashSet<>(intent.basisStateIds());
+        List<FusedCandidate> promoted = new java.util.ArrayList<>(fused.size());
+        for (FusedCandidate candidate : fused) {
+            boolean hitsBasis = basis.contains(candidate.id());
+            promoted.add(hitsBasis
+                ? new FusedCandidate(
+                    candidate.id(),
+                    candidate.content(),
+                    candidate.rank(),
+                    candidate.fusionScore() * INTENT_BASIS_PROMOTION,
+                    candidate.decayFactor(),
+                    candidate.importanceFactor(),
+                    candidate.category(),
+                    candidate.createdAt())
+                : candidate);
+        }
+        promoted.sort(Comparator.comparingDouble(FusedCandidate::fusionScore).reversed());
+        return promoted.size() <= limit
+            ? List.copyOf(promoted)
+            : List.copyOf(promoted.subList(0, limit));
     }
 
     /**

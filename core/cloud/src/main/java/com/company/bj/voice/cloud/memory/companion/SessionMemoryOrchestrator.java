@@ -173,6 +173,91 @@ public class SessionMemoryOrchestrator {
     }
 
     /**
+     * 按<b>结构化意图</b>召回记忆 —— 「先想再搜」的检索入口。
+     *
+     * <p><b>与 {@link #recall} 的差别是查询输入的形态</b>：
+     * {@code recall} 用<b>用户原话</b>检索，
+     * 本方法用<b>意图的检索关键词</b>检索。
+     * 这不是措辞优化 —— 用户原话说的是<b>字面</b>，
+     * 而此刻真正该想起什么，取决于<b>关系</b>。
+     *
+     * <p><b>为什么既有 {@code recall} 一字不改</b>：
+     * 既有路径被回复生成与评测打分器共同使用，
+     * 改它的语义会让历史评测结果不可比。
+     * 本期<b>只新增入口</b>，由调用方显式选择走哪条路。
+     *
+     * @param sessionId 会话标识
+     * @param intent    结构化意图
+     * @param limit     返回条数上限
+     * @return 命中的记忆记录；没有命中时返回空列表
+     */
+    public List<MemoryRecord> recallByIntent(
+            String sessionId, com.company.bj.voice.cloud.memory.intent.ReasonedIntent intent, int limit) {
+        if (intent == null) {
+            return List.of();
+        }
+        List<String> keywords = intent.retrievalKeywords();
+        if (keywords.isEmpty()) {
+            return List.of();
+        }
+        MemoryScope scope = scopeResolverFor(sessionId);
+        return scopeResolver.withScopeResult(scope, () -> {
+            // 多关键词时逐个查后合并去重 ——
+            // 单次多词查询在向量检索里会被平均成一个方向，
+            // 而「想起 A」与「想起 B」往往需要分别命中。
+            java.util.Map<String, MemoryRecord> merged = new java.util.LinkedHashMap<>();
+            int perKeyword = Math.max(1, limit);
+            for (String keyword : keywords) {
+                for (MemoryRecord record : store.search(keyword, perKeyword)) {
+                    merged.putIfAbsent(record.id(), record);
+                }
+                if (merged.size() >= limit) {
+                    break;
+                }
+            }
+            return List.copyOf(merged.values());
+        });
+    }
+
+    /**
+     * 按<b>结构化意图</b>召回记忆，并带上检索得分。
+     *
+     * @param sessionId 会话标识
+     * @param intent    结构化意图
+     * @param limit     返回条数上限
+     * @return 带得分的命中记录，按得分降序
+     */
+    public List<ScoredMemoryRecord> recallScoredByIntent(
+            String sessionId,
+            com.company.bj.voice.cloud.memory.intent.ReasonedIntent intent,
+            int limit) {
+        if (intent == null) {
+            return List.of();
+        }
+        List<String> keywords = intent.retrievalKeywords();
+        if (keywords.isEmpty()) {
+            return List.of();
+        }
+        MemoryScope scope = scopeResolverFor(sessionId);
+        return scopeResolver.withScopeResult(scope, () -> {
+            java.util.Map<String, ScoredMemoryRecord> merged = new java.util.LinkedHashMap<>();
+            int perKeyword = Math.max(1, limit);
+            for (String keyword : keywords) {
+                for (ScoredMemoryRecord record : store.searchScored(keyword, perKeyword)) {
+                    merged.putIfAbsent(record.id(), record);
+                }
+                if (merged.size() >= limit) {
+                    break;
+                }
+            }
+            List<ScoredMemoryRecord> mergedRecords = new java.util.ArrayList<>(merged.values());
+            mergedRecords.sort(
+                    java.util.Comparator.comparingDouble(ScoredMemoryRecord::score).reversed());
+            return List.copyOf(mergedRecords);
+        });
+    }
+
+    /**
      * 列出当前会话用户的记忆。
      *
      * @param sessionId 会话标识
