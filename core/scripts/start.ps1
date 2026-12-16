@@ -42,8 +42,12 @@ $ChromaHealthUri = "http://$ChromaHost`:$ChromaPort/api/v2/version"
 $BackendPort = 8080
 $BackendHealthUri = "http://127.0.0.1:$BackendPort/api/health"
 
-# 环境变量占位。真实凭据一律走环境变量，仓库内不出现。
-$env:JAVA_HOME = if ($env:JAVA_HOME) { $env:JAVA_HOME } else { 'F:\tools\jdk21\jdk-21.0.13+9' }
+# 工具链解析集中在 toolchain.ps1：环境变量 → PATH → 已知安装位置。
+# 不在本脚本里写死任何绝对路径，换机器只需设置环境变量。
+. (Join-Path $PSScriptRoot 'toolchain.ps1')
+
+$python = Resolve-VoicePython
+$env:JAVA_HOME = Resolve-VoiceJavaHome
 $env:VOICE_CHROMA_BASE_URL = "http://$ChromaHost`:$ChromaPort"
 
 function Wait-ForHttpOk {
@@ -87,22 +91,15 @@ if ($SkipBackend) {
     Write-Host '跳过云端后端启动'
 Write-Host ''
 Write-Host '启动完成。端侧模拟端请手动运行（在仓库根目录）：'
-Write-Host '  F:\tools\python313\python.exe -m core.edge.simulator --url ws://127.0.0.1:8080/voice/uplink'
+Write-Host "  $python -m core.edge.simulator --url ws://127.0.0.1:8080/voice/uplink"
 exit 0
 }
 
 Write-Host ''
 Write-Host '=== 启动云端后端 ==='
 
-# Maven 可执行文件：优先用 PATH 上的 mvn。
-$mvn = Get-Command mvn -ErrorAction SilentlyContinue
-if ($null -eq $mvn) {
-    $mvnFallback = 'D:\apache-maven-3.9.2\apache-maven-3.9.2\bin\mvn.cmd'
-    if (-not (Test-Path $mvnFallback)) {
-        throw '找不到 mvn。请把 Maven 加入 PATH，或设置 $env:MAVEN_HOME。'
-    }
-    $mvn = $mvnFallback
-}
+# Maven 可执行文件：环境变量 → PATH → 已知安装位置（见 toolchain.ps1）。
+$mvn = Resolve-VoiceMaven
 
 Push-Location $CloudRoot
 try {
@@ -131,4 +128,4 @@ Write-Host "后端日志：$StdOutLog"
 
 Write-Host ''
 Write-Host '启动完成。端侧模拟端请手动运行（在仓库根目录）：'
-Write-Host '  F:\tools\python313\python.exe -m core.edge.simulator --url ws://127.0.0.1:8080/voice/uplink'
+Write-Host "  $python -m core.edge.simulator --url ws://127.0.0.1:8080/voice/uplink"

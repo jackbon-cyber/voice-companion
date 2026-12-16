@@ -1,7 +1,7 @@
 """核对关键语料在新旧阈值下的得分（排查阈值回归用）。
 
 用法：
-    F:\\tools\\python313\\python.exe core\\eval\\experiments\\check_threshold_regression.py
+    python core\\eval\\experiments\\check_threshold_regression.py
 """
 
 from __future__ import annotations

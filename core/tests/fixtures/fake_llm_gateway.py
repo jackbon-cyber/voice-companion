@@ -7,7 +7,7 @@
 云端对它发起真实网络请求。区别只在于返回内容是固定文本而非模型生成。
 
 用法：
-    F:\\tools\\python313\\python.exe data\\fake_llm_gateway.py [端口]
+    python data\\fake_llm_gateway.py [端口]
 """
 
 from __future__ import annotations

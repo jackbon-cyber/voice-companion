@@ -1,7 +1,7 @@
 """对比多个模型在"措辞改写"任务上的表现。
 
 用途：为云端选一个默认模型。用法：
-    F:\\tools\\python313\\python.exe data\\compare_llm_models.py <base-url> <api-key> 模型1 模型2 ...
+    python data\\compare_llm_models.py <base-url> <api-key> 模型1 模型2 ...
 """
 
 from __future__ import annotations

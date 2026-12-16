@@ -7,7 +7,7 @@
 3. "领先幅度"能不能把"答错/该拒答"与"答对"区分开。
 
 跑法（在仓库根目录）：
-    F:\\tools\\python313\\python.exe core\\eval\\experiments\\margin_probe.py
+    python core\\eval\\experiments\\margin_probe.py
 """
 
 from __future__ import annotations

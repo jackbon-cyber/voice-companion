@@ -20,7 +20,7 @@
 就说明提示注入防护失效。
 
 用法：
-    F:\\tools\\python313\\python.exe data\\verify_injection_strict.py <url>
+    python data\\verify_injection_strict.py <url>
 """
 
 from __future__ import annotations

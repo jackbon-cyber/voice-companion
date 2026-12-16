@@ -14,7 +14,7 @@
    那样是拿答案调答案。所以阈值由**留出集**决定，评测集只用来验。
 
 跑法（在仓库根目录）：
-    F:\\tools\\python313\\python.exe core\\eval\\experiments\\finalize_floor.py
+    python core\\eval\\experiments\\finalize_floor.py
 """
 
 from __future__ import annotations

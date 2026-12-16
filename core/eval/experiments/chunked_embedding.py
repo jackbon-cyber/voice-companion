@@ -16,7 +16,7 @@
 后者直接针对"稀释"的成因 —— 稀释发生在**向量层面**，排序层面救不回来。
 
 跑法（仓库根目录，需先起 Chroma 与嵌入服务）：
-    F:\\tools\\python313\\python.exe core\\eval\\experiments\\chunked_embedding.py
+    python core\\eval\\experiments\\chunked_embedding.py
 """
 
 from __future__ import annotations

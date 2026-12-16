@@ -22,7 +22,7 @@
 一个含糊的问句会让全库得分齐平，此时无论绝对值多高，都说明没找到。
 
 跑法（在仓库根目录）：
-    F:\\tools\\python313\\python.exe core\\eval\\experiments\\discriminability.py
+    python core\\eval\\experiments\\discriminability.py
 """
 
 from __future__ import annotations

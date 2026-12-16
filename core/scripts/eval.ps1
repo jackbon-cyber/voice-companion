@@ -56,25 +56,6 @@ $ExitGateFailed = 1
 $ExitEnvUnavailable = 2
 $ExitSelfCheckFailed = 3
 
-# 解析可执行文件位置。优先用 PATH 上的命令，找不到再回退到本机默认安装路径。
-function Resolve-Executable {
-    param(
-        [Parameter(Mandatory = $true)][string]$Command,
-        [string[]]$FallbackPaths = @()
-    )
-
-    $resolved = Get-Command $Command -ErrorAction SilentlyContinue
-    if ($null -ne $resolved) {
-        return $resolved.Source
-    }
-    foreach ($candidate in $FallbackPaths) {
-        if (Test-Path $candidate) {
-            return $candidate
-        }
-    }
-    return $null
-}
-
 function Wait-ForHttpOk {
     param(
         [Parameter(Mandatory = $true)][string]$Uri,
@@ -96,30 +77,30 @@ function Wait-ForHttpOk {
     return $false
 }
 
+# 工具链解析集中在 toolchain.ps1：环境变量 → PATH → 已知安装位置。
+. (Join-Path $PSScriptRoot 'toolchain.ps1')
+
 # 解析 Python 解释器。
-$python = Resolve-Executable -Command 'python' -FallbackPaths @(
-    'F:\tools\python313\python.exe'
-)
-if ($null -eq $python) {
-    Write-Host "评测环境不可用：找不到 Python 解释器（需要 3.10+）。" -ForegroundColor Red
+try {
+    $python = Resolve-VoicePython
+} catch {
+    Write-Host "评测环境不可用：$($_.Exception.Message)" -ForegroundColor Red
     exit $ExitEnvUnavailable
 }
 
 # 解析 JDK。评测器需要 Java 21。
-if (-not $env:JAVA_HOME) {
-    $env:JAVA_HOME = 'F:\tools\jdk21\jdk-21.0.13+9'
-}
-if (-not (Test-Path (Join-Path $env:JAVA_HOME 'bin\java.exe'))) {
-    Write-Host "评测环境不可用：JAVA_HOME 指向的 JDK 不存在（$env:JAVA_HOME）。" -ForegroundColor Red
+try {
+    $env:JAVA_HOME = Resolve-VoiceJavaHome
+} catch {
+    Write-Host "评测环境不可用：$($_.Exception.Message)" -ForegroundColor Red
     exit $ExitEnvUnavailable
 }
 
 # 解析 Maven。
-$mvn = Resolve-Executable -Command 'mvn' -FallbackPaths @(
-    'D:\apache-maven-3.9.2\apache-maven-3.9.2\bin\mvn.cmd'
-)
-if ($null -eq $mvn) {
-    Write-Host '评测环境不可用：找不到 mvn。' -ForegroundColor Red
+try {
+    $mvn = Resolve-VoiceMaven
+} catch {
+    Write-Host "评测环境不可用：$($_.Exception.Message)" -ForegroundColor Red
     exit $ExitEnvUnavailable
 }
 

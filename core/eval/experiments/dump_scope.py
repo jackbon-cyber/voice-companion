@@ -1,7 +1,7 @@
 """列出记忆集合中指定作用域的记录（排查召回失败用）。
 
 用法：
-    F:\\tools\\python313\\python.exe core\\eval\\experiments\\dump_scope.py <scope_owner>
+    python core\\eval\\experiments\\dump_scope.py <scope_owner>
 """
 
 from __future__ import annotations

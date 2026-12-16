@@ -15,7 +15,7 @@
 与 Chroma 默认配置（单位向量 + 平方 L2）完全一致。
 
 用法：
-    F:\\tools\\python313\\python.exe data\\measure_dilution.py
+    python data\\measure_dilution.py
 """
 
 from __future__ import annotations

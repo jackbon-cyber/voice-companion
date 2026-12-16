@@ -53,19 +53,10 @@ if (-not [System.IO.Path]::IsPathRooted($DataPath)) {
     $DataPath = Join-Path $ProjectRoot $DataPath
 }
 
-# 解析 chroma 可执行文件：优先用 PATH 上的命令，解析不到则回退到默认安装路径。
+# 解析 chroma 可执行文件：环境变量 → PATH → 与 Python 同目录 → 已知安装位置（见 toolchain.ps1）。
 function Resolve-ChromaExecutable {
-    $chromaCommand = Get-Command chroma -ErrorAction SilentlyContinue
-    if ($null -ne $chromaCommand) {
-        return $chromaCommand.Source
-    }
-
-    $fallback = 'F:\tools\python313\Scripts\chroma.exe'
-    if (Test-Path $fallback) {
-        return $fallback
-    }
-
-    throw "未找到 chroma 可执行文件。请先执行 scripts/setup-chroma.ps1，或确认 chroma 已在 PATH 中。"
+    . (Join-Path $PSScriptRoot 'toolchain.ps1')
+    return Resolve-VoiceChroma
 }
 
 # 判断指定端口是否已有服务在监听（不区分协议，仅作为"是否有人占位"的粗筛）。

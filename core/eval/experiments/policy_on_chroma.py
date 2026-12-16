@@ -25,7 +25,7 @@
 所以这里把两条路都量一遍，用数据来选。
 
 跑法（在仓库根目录）：
-    F:\\tools\\python313\\python.exe core\\eval\\experiments\\policy_on_chroma.py
+    python core\\eval\\experiments\\policy_on_chroma.py
 """
 
 from __future__ import annotations

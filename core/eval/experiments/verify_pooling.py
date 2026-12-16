@@ -14,7 +14,7 @@
 与服务返回的向量比余弦相似度，一眼就能看出服务在用哪一种。
 
 跑法（在仓库根目录）：
-    F:\\tools\\python313\\python.exe core\\eval\\experiments\\verify_pooling.py
+    python core\\eval\\experiments\\verify_pooling.py
 """
 
 from __future__ import annotations

@@ -9,20 +9,22 @@
 
 ## 前置依赖
 
-| 组件 | 版本 | 本机路径 | 说明 |
-|---|---|---|---|
-| JDK | 21 | `F:\tools\jdk21\jdk-21.0.13+9` | 必须 21；用 17 会编译失败（class file 61.0 vs 65.0） |
-| Maven | 3.9 | `D:\apache-maven-3.9.2\apache-maven-3.9.2` | 本地仓库在 `F:\tools\maven-repo`（C 盘空间不足） |
-| Python | 3.13 | `F:\tools\python313\python.exe` | 3.10 装不上 chromadb 1.5.9 |
-| ChromaDB | 1.5.9 | 由 `scripts/chroma.ps1` 管理 | 监听 `127.0.0.1:8765` |
+| 组件 | 版本 | 说明 |
+|---|---|---|
+| JDK | 21 | 必须 21；用 17 会编译失败（class file 61.0 vs 65.0）。通过 `JAVA_HOME` 指定 |
+| Maven | 3.9 | 通过 PATH 或 `MAVEN_HOME` 指定；本地仓库可在 `settings.xml` 的 `<localRepository>` 配置 |
+| Python | 3.13 | 3.10 装不上 chromadb 1.5.9。通过 PATH 或 `VOICE_PYTHON` 指定 |
+| ChromaDB | 1.5.9 | 由 `scripts/chroma.ps1` 管理，监听 `127.0.0.1:8765` |
+
+**这些路径不再是写死的**：脚本按「环境变量 → PATH → 已知安装位置」的顺序解析，
+解析逻辑集中在 `core/scripts/toolchain.ps1`。换一台机器只需设置环境变量，
+不必改任何脚本。
 
 **Python 依赖安装**
 
 ```powershell
-F:\tools\python313\python.exe -m pip install -r core\requirements.txt
+python -m pip install -r core\requirements.txt
 ```
-
-**Maven 本地仓库**：已配置在 `settings.xml` 的 `<localRepository>`，指向 `F:\tools\maven-repo`。
 
 ---
 
@@ -32,7 +34,9 @@ F:\tools\python313\python.exe -m pip install -r core\requirements.txt
 
 | 变量 | 用途 | 默认值 |
 |---|---|---|
-| `JAVA_HOME` | JDK 21 路径 | `F:\tools\jdk21\jdk-21.0.13+9` |
+| `JAVA_HOME` | JDK 21 路径 | 自动解析（PATH → 已知位置） |
+| `MAVEN_HOME` | Maven 安装目录 | 自动解析（PATH → 已知位置） |
+| `VOICE_PYTHON` | Python 解释器 | 自动解析（PATH → 已知位置） |
 | `VOICE_CHROMA_BASE_URL` | Chroma 服务地址 | `http://127.0.0.1:8765` |
 | `VOICE_CHROMA_DATA_PATH` | Chroma 数据目录 | `data/chroma` |
 | `VOICE_LLM_API_KEY` | 云端大模型 API Key | 空（未设置时云端走降级路径） |
@@ -49,14 +53,21 @@ F:\tools\python313\python.exe -m pip install -r core\requirements.txt
 Chroma 必须先于后端起来 —— 后端启动时做一次 Chroma 连通性检查，Chroma 没就绪会让后端启动失败。
 
 ```powershell
+# Windows（PowerShell）
 # 1. 起 ChromaDB + 云端后端（自动等待两个健康检查通过）
 powershell -ExecutionPolicy Bypass -File core/scripts/start.ps1
 
 # 2. 起端侧模拟端（另开一个终端，在仓库根执行）
-F:\tools\python313\python.exe -m core.edge.simulator --url ws://127.0.0.1:8080/voice/uplink
+python -m core.edge.simulator --url ws://127.0.0.1:8080/voice/uplink
 
 # 3. 停环境
 powershell -ExecutionPolicy Bypass -File core/scripts/stop.ps1
+```
+
+```bash
+# macOS / Linux（bash）—— 同样的启动顺序
+bash core/scripts/start.sh
+python3 -m core.edge.simulator --url ws://127.0.0.1:8080/voice/uplink
 ```
 
 > **为什么在仓库根执行**：端侧代码位于 `core/` 包下，模块全名是 `core.edge.simulator`。
@@ -83,7 +94,7 @@ powershell -ExecutionPolicy Bypass -File core/scripts/stop.ps1
 云端连不上时，模拟端**不崩溃** —— 它降级到 `OFFLINE` 档，改由端侧话术库应答：
 
 ```powershell
-F:\tools\python313\python.exe -m core.edge.simulator --url ws://127.0.0.1:1/voice/uplink --rounds 2
+python -m core.edge.simulator --url ws://127.0.0.1:1/voice/uplink --rounds 2
 ```
 
 ```
@@ -104,16 +115,16 @@ INFO 模拟结束。降级档位：OFFLINE
 
 ```powershell
 # 在仓库根执行
-F:\tools\python313\python.exe -m pytest core\tests -v
+python -m pytest core\tests -v
 
 # 只跑协议相关
-F:\tools\python313\python.exe -m pytest core\tests\protocol -v
+python -m pytest core\tests\protocol -v
 
 # 只跑跨语言契约一致性
-F:\tools\python313\python.exe -m pytest core\tests\protocol\test_cross_language_consistency.py -v
+python -m pytest core\tests\protocol\test_cross_language_consistency.py -v
 
 # 只跑契约文档与 schema 的一致性检查
-F:\tools\python313\python.exe -m pytest core\tests\protocol\test_contract_doc.py -v
+python -m pytest core\tests\protocol\test_contract_doc.py -v
 ```
 
 ### 协议校验（端云两侧）
@@ -130,13 +141,14 @@ powershell -ExecutionPolicy Bypass -File core\scripts\validate-protocol.ps1 -Sch
 
 ```powershell
 cd core\cloud
-$env:JAVA_HOME = 'F:\tools\jdk21\jdk-21.0.13+9'
+# JAVA_HOME 未设置时由脚本自动解析；显式设置仍然优先
+# $env:JAVA_HOME = '<你的 JDK 21 根目录>'
 
 # 跑全部测试
-& 'D:\apache-maven-3.9.2\apache-maven-3.9.2\bin\mvn.cmd' test
+mvn test
 
 # 只跑协议校验
-& 'D:\apache-maven-3.9.2\apache-maven-3.9.2\bin\mvn.cmd' test -Dtest=ProtocolValidatorTest
+mvn test -Dtest=ProtocolValidatorTest
 ```
 
 ### ChromaDB
@@ -209,10 +221,10 @@ Python 侧与 Java 侧各自遍历它，断言对每条样例的判定结论完�
 
 ```powershell
 # Python 侧
-F:\tools\python313\python.exe -m pytest core\tests\protocol\test_cross_language_consistency.py -v
+python -m pytest core\tests\protocol\test_cross_language_consistency.py -v
 
 # Java 侧
-& 'D:\apache-maven-3.9.2\apache-maven-3.9.2\bin\mvn.cmd' test -Dtest=ProtocolValidatorTest
+cd core\cloud; mvn test -Dtest=ProtocolValidatorTest
 ```
 
 两侧任一改动导致判定漂移，两个命令里至少有一个会失败。

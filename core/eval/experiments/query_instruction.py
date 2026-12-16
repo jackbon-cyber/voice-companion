@@ -22,7 +22,7 @@ BGE-small-zh-v1.5 官方推荐在**查询侧**加一句检索指令
 而不是现在这种"在 0.5268 与 0.5313 之间挤一条缝"的脆弱状态。
 
 跑法（在仓库根目录）：
-    F:\\tools\\python313\\python.exe core\\eval\\experiments\\query_instruction.py
+    python core\\eval\\experiments\\query_instruction.py
 """
 
 from __future__ import annotations

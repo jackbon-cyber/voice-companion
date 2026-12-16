@@ -20,7 +20,7 @@
 区分度阈值应当高于它。
 
 跑法（在仓库根目录）：
-    F:\\tools\\python313\\python.exe core\\eval\\experiments\\paraphrase_noise.py
+    python core\\eval\\experiments\\paraphrase_noise.py
 """
 
 from __future__ import annotations

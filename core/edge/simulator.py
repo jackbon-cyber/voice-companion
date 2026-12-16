@@ -14,7 +14,7 @@
 
 ```powershell
 cd core
-F:\\tools\\python313\\python.exe -m core.edge.simulator --url ws://127.0.0.1:8080/voice/uplink
+python -m core.edge.simulator --url ws://127.0.0.1:8080/voice/uplink
 ```
 """
 

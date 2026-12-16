@@ -6,7 +6,7 @@
 2. **"我有什么饮食禁忌吗" 为什么被拒答** —— 距离多少？差多少才够？
 
 跑法（在仓库根目录）：
-    F:\\tools\\python313\\python.exe core\\eval\\experiments\\answer_probe.py
+    python core\\eval\\experiments\\answer_probe.py
 """
 
 from __future__ import annotations

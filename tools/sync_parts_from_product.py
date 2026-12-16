@@ -12,7 +12,7 @@ tools/build_companion_doc.py 从 docs/architecture/parts/*.md 拼接生成的。
 构建脚本可以安全重跑。
 
 用法（在仓库根目录执行）：
-    F:\\tools\\python313\\python.exe tools\\sync_parts_from_product.py [--check]
+    python tools\\sync_parts_from_product.py [--check]
 
 --check 只报告差异不写文件，用于校验是否还有未回填的漂移。
 """

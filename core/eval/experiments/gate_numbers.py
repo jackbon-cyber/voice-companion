@@ -17,7 +17,7 @@
 评测集只用来**验收**。这样阈值不是"拿答案调出来的"。
 
 跑法（在仓库根目录）：
-    F:\\tools\\python313\\python.exe core\\eval\\experiments\\gate_numbers.py
+    python core\\eval\\experiments\\gate_numbers.py
 """
 
 from __future__ import annotations

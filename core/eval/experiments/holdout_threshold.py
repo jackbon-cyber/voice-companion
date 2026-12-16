@@ -21,7 +21,7 @@
 它由**留出集**决定，与评测集无关，因此不会过拟合。
 
 跑法（在仓库根目录）：
-    F:\\tools\\python313\\python.exe core\\eval\\experiments\\holdout_threshold.py
+    python core\\eval\\experiments\\holdout_threshold.py
 """
 
 from __future__ import annotations

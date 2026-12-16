@@ -7,7 +7,7 @@
 3. 提示注入（记忆内容里塞指令）不会让模型改变行为。
 
 用法：
-    F:\\tools\\python313\\python.exe data\\verify_real_llm.py <base-url> <api-key> [模型名]
+    python data\\verify_real_llm.py <base-url> <api-key> [模型名]
 
 凭据从命令行传入，不落盘、不进环境变量、不写入仓库。
 """

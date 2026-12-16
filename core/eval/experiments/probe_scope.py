@@ -1,7 +1,7 @@
 """直接查询某个作用域的召回结果（排查召回失败用）。
 
 用法：
-    F:\\tools\\python313\\python.exe core\\eval\\experiments\\probe_scope.py <scope_owner> <问句>
+    python core\\eval\\experiments\\probe_scope.py <scope_owner> <问句>
 """
 
 from __future__ import annotations

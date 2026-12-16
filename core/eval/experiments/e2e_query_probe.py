@@ -15,7 +15,7 @@
 2. 改写说法（同一事实的另一种说法）**会不会被误拒**。
 
 跑法（在仓库根目录）：
-    F:\\tools\\python313\\python.exe data\\e2e_query_probe.py
+    python data\\e2e_query_probe.py
 """
 
 from __future__ import annotations

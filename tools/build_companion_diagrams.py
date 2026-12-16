@@ -4,7 +4,7 @@
 输出：docs/architecture/assets/*.png
 
 用法（在仓库根目录执行）：
-    F:\\tools\\python313\\python.exe tools\\build_companion_diagrams.py
+    python tools\\build_companion_diagrams.py
 """
 from __future__ import annotations
 

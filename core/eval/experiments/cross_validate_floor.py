@@ -10,7 +10,7 @@
 只在评测集上成立 = 过拟合；让端到端断言失效 = 副作用。
 
 跑法（在仓库根目录）：
-    F:\\tools\\python313\\python.exe core\\eval\\experiments\\cross_validate_floor.py
+    python core\\eval\\experiments\\cross_validate_floor.py
 """
 
 from __future__ import annotations

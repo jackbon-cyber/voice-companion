@@ -17,7 +17,7 @@
 2. **分片嵌入**（新方案）—— 记忆按中文标点切子句，逐片段入库。
 
 跑法（仓库根目录，需先起 Chroma 与嵌入服务）：
-    F:\\tools\\python313\\python.exe core\\eval\\experiments\\chunked_threshold.py
+    python core\\eval\\experiments\\chunked_threshold.py
 """
 
 from __future__ import annotations

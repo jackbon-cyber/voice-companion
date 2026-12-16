@@ -11,7 +11,7 @@
 - 按 MemoryRelevancePolicy 的规则选出一条（得分下限 0.544）。
 
 跑法（仓库根目录，需先起 Chroma 与嵌入服务）：
-    F:\\tools\\python313\\python.exe core\\eval\\experiments\\locate_refusals.py
+    python core\\eval\\experiments\\locate_refusals.py
 """
 
 from __future__ import annotations

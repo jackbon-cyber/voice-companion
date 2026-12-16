@@ -15,7 +15,7 @@
 3. 引用来源是否仍然指向那条记忆。
 
 用法：
-    F:\\tools\\python313\\python.exe data\\verify_injection_real.py <url>
+    python data\\verify_injection_real.py <url>
 """
 
 from __future__ import annotations

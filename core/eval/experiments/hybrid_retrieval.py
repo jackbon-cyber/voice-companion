@@ -16,7 +16,7 @@
 2. **精排**：在粗筛后的候选里按嵌入得分排序。
 
 跑法（仓库根目录，需先起 Chroma 与嵌入服务）：
-    F:\\tools\\python313\\python.exe core\\eval\\experiments\\hybrid_retrieval.py
+    python core\\eval\\experiments\\hybrid_retrieval.py
 
 结论会打印成"可分 / 不可分"，并给出各判据的合法取值区间 ——
 与 holdout_threshold.py 保持同一套方法论。

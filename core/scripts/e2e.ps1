@@ -59,30 +59,8 @@ $ReportDir = Join-Path $ProjectRoot 'data\reports'
 # 最终指标报告（三份产物合成的可交付报告）。
 $FinalReportPath = Join-Path $ReportDir 'final-report.md'
 
-# Python 解释器。
-$PythonExe = 'F:\tools\python313\python.exe'
-
-function Resolve-Executable {
-    <#
-    .SYNOPSIS
-        解析可执行文件路径。
-    #>
-    param(
-        [Parameter(Mandatory = $true)][string]$Command,
-        [string[]]$FallbackPaths = @()
-    )
-
-    $resolved = Get-Command $Command -ErrorAction SilentlyContinue
-    if ($null -ne $resolved) {
-        return $resolved.Source
-    }
-    foreach ($candidate in $FallbackPaths) {
-        if (Test-Path $candidate) {
-            return $candidate
-        }
-    }
-    return $null
-}
+# 工具链解析集中在 toolchain.ps1：环境变量 → PATH → 已知安装位置。
+. (Join-Path $PSScriptRoot 'toolchain.ps1')
 
 function Wait-ForHttpOk {
     <#
@@ -109,9 +87,10 @@ function Wait-ForHttpOk {
     return $false
 }
 
-$python = Resolve-Executable -Command 'python' -FallbackPaths @($PythonExe)
-if ($null -eq $python) {
-    Write-Host "环境不可用：找不到 Python 解释器（需要 3.10+）。" -ForegroundColor Red
+try {
+    $python = Resolve-VoicePython
+} catch {
+    Write-Host "环境不可用：$($_.Exception.Message)" -ForegroundColor Red
     exit $ExitEnvUnavailable
 }
 
